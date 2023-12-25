@@ -534,7 +534,7 @@ static int wpas_ctrl_iface_open_sock(struct wpa_supplicant *wpa_s,
 		gid_str = wpa_s->conf->ctrl_interface_group;
 	}
 
-	if (mkdir(dir, S_IRWXU | S_IRWXG) < 0) {
+	if (mkdir(dir, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) < 0) {
 		if (errno == EEXIST) {
 			wpa_printf(MSG_DEBUG, "Using existing control "
 				   "interface directory.");
@@ -657,7 +657,8 @@ static int wpas_ctrl_iface_open_sock(struct wpa_supplicant *wpa_s,
 		goto fail;
 	}
 
-	if (chmod(fname, S_IRWXU | S_IRWXG) < 0) {
+	/* non-root process needs access to wpa_supplicant started as root */
+	if (chmod(fname, S_IRWXU | S_IRWXG | S_IRWXO) < 0) {
 		wpa_printf(MSG_ERROR, "chmod[ctrl_interface=%s]: %s",
 			   fname, strerror(errno));
 		goto fail;
